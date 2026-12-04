@@ -14,10 +14,9 @@ use std::io::{BufRead, BufReader};
 use vyges_par::multilevel::multilevel_partition;
 use vyges_par::{simple_hypergraph, Params};
 
-/// The binary allocates through mimalloc, as the reference allocates through the tcmalloc its
-/// Bazel build links (`malloc = @tcmalloc`); see Cargo.toml for the pin.
-#[global_allocator]
-static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
+// On Linux the whole binary (Rust, C and C++) allocates through TCMalloc, as the reference does: naming
+// the crate links it in place of `malloc` and `operator new`. See Cargo.toml for the pin.
+extern crate vyges_tcmalloc_lib;
 
 fn main() {
     let path = std::env::args().nth(1).unwrap_or_else(|| {
